@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<title>Moments</title>
+<style>
+:root{--bg:#0b0b10;--fg:#f4efe8;--mut:#9a948c;--acc:#e8c28a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg);font-family:ui-serif,Georgia,"Times New Roman",serif;overscroll-behavior-y:none}
+body{min-height:100svh;padding-bottom:env(safe-area-inset-bottom)}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:calc(env(safe-area-inset-top) + 22px) 22px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+header h1{font-weight:400;font-size:28px;letter-spacing:.01em}
+header small{color:var(--mut);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+/* gallery */
+.gal{position:relative;margin:0 14px;height:min(64svh,560px);border-radius:26px;overflow:hidden;background:#15151c;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 30px 60px -25px #000,0 0 0 1px #ffffff12}
+.track{position:absolute;inset:0;display:flex;transition:transform .6s cubic-bezier(.22,.8,.2,1);will-change:transform}
+.track.drag{transition:none}
+.slide{flex:0 0 100%;position:relative;overflow:hidden}
+.slide .media{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;transform:scale(1.02);transition:transform 7s ease-out}
+.slide.on .media{transform:scale(1.12) translate(-1.5%,-1%)}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000c 0%,#0000 45%,#0005 100%)}
+.cap{position:absolute;left:20px;right:20px;bottom:46px;z-index:2;opacity:0;transform:translateY(14px);transition:.7s .25s}
+.slide.on .cap{opacity:1;transform:none}
+.cap b{display:block;font-weight:400;font-size:24px;line-height:1.15}
+.cap span{font:12px/1.4 -apple-system,sans-serif;color:#ffffffb0;letter-spacing:.14em;text-transform:uppercase}
+.tag{position:absolute;top:16px;right:16px;z-index:2;font:600 10px -apple-system,sans-serif;letter-spacing:.16em;padding:6px 10px;border-radius:99px;background:#0008;backdrop-filter:blur(8px);color:#fff}
+.tag i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff5a5a;margin-right:6px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.2}}
+.bar{position:absolute;left:18px;right:18px;bottom:20px;z-index:3;display:flex;gap:6px}
+.bar div{flex:1;height:3px;border-radius:3px;background:#ffffff40;overflow:hidden}
+.bar div i{display:block;height:100%;width:0;background:#fff}
+.bar div.done i{width:100%}
+.bar div.cur i{animation:fill var(--d,6s) linear forwards}
+.paused .bar div.cur i{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.hint{text-align:center;color:var(--mut);font:11px -apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin:14px 0 6px}
+/* sections */
+section{padding:34px 20px 0}
+h2{font-weight:400;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);margin-bottom:18px;font-family:-apple-system,sans-serif}
+.chat{display:flex;flex-direction:column;gap:9px;height:310px;overflow:hidden;position:relative;justify-content:flex-end;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%);mask-image:linear-gradient(to bottom,transparent,#000 28%)}
+.b{max-width:78%;padding:11px 15px;border-radius:20px;font:16px/1.35 -apple-system,sans-serif;animation:in .6s cubic-bezier(.2,.9,.3,1.2) both}
+.b.l{align-self:flex-start;background:#22222c;border-bottom-left-radius:6px}
+.b.r{align-self:flex-end;background:linear-gradient(135deg,#e8c28a,#d49a5c);color:#1a1209;border-bottom-right-radius:6px}
+.b time{display:block;font-size:10px;opacity:.55;margin-top:4px}
+.typing{align-self:flex-start;background:#22222c;border-radius:20px;padding:13px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8a8a96;animation:t 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes t{50%{transform:translateY(-5px);opacity:.4}}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.92)}}
+.q{position:relative;height:210px;overflow:hidden;touch-action:pan-y;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
+.q blockquote{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6px;opacity:0;transform:translateX(40px);transition:.8s cubic-bezier(.22,.8,.2,1);pointer-events:none}
+.q blockquote.on{opacity:1;transform:none}
+.q blockquote.out{transform:translateX(-40px)}
+.q p{font-size:23px;line-height:1.3;font-style:italic}
+.q p::before{content:"\201C";color:var(--acc);font-size:44px;line-height:0;vertical-align:-14px;margin-right:4px}
+.q cite{margin-top:14px;font:12px -apple-system,sans-serif;color:var(--mut);letter-spacing:.16em;text-transform:uppercase;font-style:normal}
+.dots{display:flex;justify-content:center;gap:7px;margin:16px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff30;transition:.4s}
+.dots i.on{width:20px;border-radius:4px;background:var(--acc)}
+footer{text-align:center;color:#5d5851;font:11px -apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:34px 0 40px}
+@media (prefers-reduced-motion:reduce){.slide .media{transition:none}*{animation-duration:.01s!important}}
+</style></head><body>
+<header><div><small>Memories</small><h1>Moments</h1></div><small id="cnt">01 / 06</small></header>
+
+<div class="gal" id="gal"><div class="track" id="track"></div><div class="bar" id="bar"></div></div>
+<p class="hint">Swipe &#8596; &nbsp;·&nbsp; Hold to pause</p>
+
+<section><h2>Messages</h2><div class="chat" id="chat"></div></section>
+<section><h2>Words to keep</h2>
+ <div class="q" id="q"></div><div class="dots" id="dots"></div></section>
+<footer>Tap · Swipe · Share</footer>
+
+<script>
+/* ---------- CONTENT (swap these for real files) ----------
+ type:'img' -> src:'photo.jpg'   type:'vid' -> src:'clip.mp4' (muted, autoplay, loop)
+ Demo uses generated art so this file stays a single self-contained page. */
+const SLIDES=[
+ {t:'img',h:[28,330],title:'Golden hour',sub:'Summer, 2014'},
+ {t:'vid',h:[200,260],title:'By the water',sub:'Video · 0:12'},
+ {t:'img',h:[260,310],title:'The long drive',sub:'Autumn, 2016'},
+ {t:'vid',h:[340,20],title:'Last night of the trip',sub:'Video · 0:08'},
+ {t:'img',h:[150,190],title:'Quiet morning',sub:'Spring, 2018'},
+ {t:'vid',h:[30,300],title:'Everyone together',sub:'Video · 0:15'}
+];
+const MSGS=[['l','Did you find the old photos?','9:41'],['r','Found a whole box of them','9:42'],['l','No way. Send me the one from the lake','9:42'],['r','Look at this one. Look how young we were','9:43'],['l','I remember that day exactly','9:44'],['r','Best summer','9:44'],['l','We should do it again','9:45'],['r','Say when','9:45']];
+const QUOTES=[['The best way to keep a moment is to share it.','Someone wise'],['We do not remember days, we remember moments.','Cesare Pavese'],['Take only memories, leave only footprints.','Chief Seattle'],['Collect moments, not things.','Unknown']];
+
+/* ---------- art generators ---------- */
+function svgArt(h1,h2,seed){
+ const c=(h,l)=>`hsl(${h} 70% ${l}%)`;let s='';
+ for(let i=0;i<5;i++){const x=(seed*37+i*91)%400,y=(seed*53+i*127)%700,r=120+((seed+i)*47)%160;
+  s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c(i%2?h1:h2,45+i*4)}" opacity=".5" filter="url(#b)"/>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"><defs><filter id="b"><feGaussianBlur stdDeviation="40"/></filter><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c(h1,22)}"/><stop offset="1" stop-color="${c(h2,12)}"/></linearGradient></defs><rect width="400" height="700" fill="url(#g)"/>${s}<path d="M0 560 Q100 500 200 550 T400 520 V700 H0Z" fill="#0006"/><circle cx="290" cy="230" r="46" fill="#fff4" filter="url(#b)"/></svg>`;
+ return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+function motionCanvas(h1,h2){ // stand-in for a video: animated, looping
+ const c=document.createElement('canvas');c.className='media';c.width=360;c.height=640;
+ const x=c.getContext('2d');let t=Math.random()*10;
+ (function f(){t+=.012;
+  const g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,`hsl(${h1} 65% 24%)`);g.addColorStop(1,`hsl(${h2} 60% 10%)`);
+  x.fillStyle=g;x.fillRect(0,0,360,640);
+  for(let i=0;i<6;i++){const px=180+Math.sin(t*(.6+i*.13)+i)*150,py=320+Math.cos(t*(.5+i*.11)+i*2)*230,r=90+i*22;
+   const rg=x.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,`hsla(${i%2?h1:h2} 80% 60% / .55)`);rg.addColorStop(1,'transparent');
+   x.fillStyle=rg;x.fillRect(0,0,360,640)}
+  if(!c.isConnected&&c._seen)return;c._seen=1;requestAnimationFrame(f)})();
+ return c;
+}
+
+/* ---------- gallery ---------- */
+const track=document.getElementById('track'),bar=document.getElementById('bar'),gal=document.getElementById('gal'),cnt=document.getElementById('cnt');
+const DUR=6500;let idx=0,timer=null,w=0;
+SLIDES.forEach((s,i)=>{
+ const el=document.createElement('div');el.className='slide';
+ let m;
+ if(s.src&&s.t==='vid'){m=document.createElement('video');m.src=s.src;m.muted=true;m.loop=true;m.playsInline=true;m.autoplay=true;m.className='media'}
+ else if(s.src){m=document.createElement('img');m.src=s.src;m.className='media'}
+ else if(s.t==='vid'){m=motionCanvas(s.h[0],s.h[1])}
+ else{m=document.createElement('img');m.src=svgArt(s.h[0],s.h[1],i+2);m.className='media';m.draggable=false}
+ el.appendChild(m);
+ if(s.t==='vid'){const tg=document.createElement('div');tg.className='tag sans';tg.innerHTML='<i></i>LIVE';el.appendChild(tg)}
+ const cap=document.createElement('div');cap.className='cap';cap.innerHTML=`<span>${s.sub}</span><b>${s.title}</b>`;el.appendChild(cap);
+ track.appendChild(el);
+ const b=document.createElement('div');b.innerHTML='<i></i>';bar.appendChild(b);
+});
+const slides=[...track.children],bars=[...bar.children];
+function go(n,anim=true){
+ idx=(n+slides.length)%slides.length;
+ track.classList.remove('drag');track.style.transform=`translateX(${-idx*100}%)`;
+ slides.forEach((s,i)=>{s.classList.toggle('on',i===idx);const v=s.querySelector('video');if(v){i===idx?v.play().catch(()=>{}):v.pause()}});
+ bars.forEach((b,i)=>{b.className=i<idx?'done':'';const f=b.firstChild;f.style.animation='none'});
+ void bar.offsetWidth;
+ bars[idx].className='cur';bars[idx].style.setProperty('--d',DUR+'ms');bars[idx].firstChild.style.animation='';
+ cnt.textContent=String(idx+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+ clearTimeout(timer);timer=setTimeout(()=>go(idx+1),DUR);
+}
+let sx=0,dx=0,down=false,t0=0,paused=false;
+gal.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;dx=0;t0=Date.now();w=gal.clientWidth;track.classList.add('drag');gal.classList.add('paused');clearTimeout(timer);gal.setPointerCapture(e.pointerId)});
+gal.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;
+ const edge=(idx===0&&dx>0)||(idx===slides.length-1&&dx<0)?.35:1;
+ track.style.transform=`translateX(${-idx*w+dx*edge}px)`});
+function end(){if(!down)return;down=false;gal.classList.remove('paused');
+ const v=Math.abs(dx)/(Date.now()-t0+1);
+ if(Math.abs(dx)>w*.18||v>.5){go(dx<0?idx+1:idx-1)}else{ // tap/hold: resume where we were
+  go(idx)}}
+gal.addEventListener('pointerup',end);gal.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+document.addEventListener('visibilitychange',()=>{document.hidden?clearTimeout(timer):go(idx)});
+go(0);
+
+/* ---------- chat stream ---------- */
+const chat=document.getElementById('chat');let mi=0;
+function nextMsg(){
+ const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';
+ if(MSGS[mi][0]==='r'){ty.style.alignSelf='flex-end'}
+ chat.appendChild(ty);
+ setTimeout(()=>{ty.remove();const [side,txt,tm]=MSGS[mi];
+  const b=document.createElement('div');b.className='b '+side;b.innerHTML=txt+'<time>'+tm+'</time>';chat.appendChild(b);
+  while(chat.children.length>6)chat.firstChild.remove();
+  mi=(mi+1)%MSGS.length;
+  setTimeout(nextMsg,mi===0?3500:1600)},1100);
+}
+nextMsg();
+
+/* ---------- quotes carousel ---------- */
+const q=document.getElementById('q'),dots=document.getElementById('dots');let qi=0,qt;
+QUOTES.forEach((x,i)=>{const b=document.createElement('blockquote');b.innerHTML=`<p>${x[0]}</p><cite>${x[1]}</cite>`;q.appendChild(b);dots.appendChild(document.createElement('i'))});
+const qs=[...q.children],ds=[...dots.children];
+function showQ(n,dir=1){const old=qs[qi];old.classList.remove('on');old.classList.add('out');if(dir<0)old.style.transform='translateX(40px)';
+ setTimeout(()=>{old.classList.remove('out');old.style.transform=''},800);
+ qi=(n+qs.length)%qs.length;qs[qi].classList.add('on');ds.forEach((d,i)=>d.classList.toggle('on',i===qi));
+ clearTimeout(qt);qt=setTimeout(()=>showQ(qi+1),5200)}
+qs[0].classList.add('on');ds[0].classList.add('on');qt=setTimeout(()=>showQ(1),5200);
+let qx=0;q.addEventListener('pointerdown',e=>{qx=e.clientX});
+q.addEventListener('pointerup',e=>{const d=e.clientX-qx;if(Math.abs(d)>40)showQ(qi+(d<0?1:-1),d<0?1:-1)});
+</script></body></html>
